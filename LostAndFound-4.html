@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost & Found โรงเรียน</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#333}
+header{background:#2563eb;color:white;text-align:center;padding:30px}
+header h1{margin:0;font-size:36px}
+nav{background:white;padding:15px;text-align:center;box-shadow:0 2px 5px #ccc}
+nav button{margin:5px;padding:10px 18px;border:none;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
+main{max-width:900px;margin:30px auto;padding:20px}
+.page{background:white;padding:30px;border-radius:15px;box-shadow:0 3px 10px #ddd}
+.hidden{display:none}
+.main-btn{padding:15px 25px;margin:10px;border:none;border-radius:10px;background:#2563eb;color:white;cursor:pointer}
+form{display:flex;flex-direction:column}
+label{margin-top:15px;margin-bottom:5px;font-weight:bold}
+input,textarea{padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+textarea{min-height:100px}
+form button{margin-top:20px;padding:13px;border:none;border-radius:8px;background:#16a34a;color:white;font-size:16px;cursor:pointer}
+#search{width:100%;margin-bottom:20px}
+.item{border:1px solid #ddd;border-radius:10px;padding:15px;margin-bottom:15px}
+.lost{border-left:6px solid #ef4444}
+.found{border-left:6px solid #16a34a}
+</style>
+</head>
+<body>
+<header>
+<h1>🔎 Lost & Found</h1>
+<p>ระบบแจ้งของหายและของที่พบในโรงเรียน</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">หน้าแรก</button>
+<button onclick="showPage('lost')">แจ้งของหาย</button>
+<button onclick="showPage('found')">แจ้งของที่พบ</button>
+<button onclick="showPage('items')">รายการประกาศ</button>
+</nav>
+
+<main>
+<section id="home" class="page">
+<h2>ยินดีต้อนรับสู่ Lost & Found</h2>
+<p>เว็บไซต์สำหรับแจ้งของหายและของที่พบ ช่วยให้นักเรียนสามารถค้นหาและติดต่อรับของคืนได้ง่ายขึ้น</p>
+<button class="main-btn" onclick="showPage('lost')">📢 แจ้งของหาย</button>
+<button class="main-btn" onclick="showPage('found')">📦 แจ้งของที่พบ</button>
+</section>
+
+<section id="lost" class="page hidden">
+<h2>📢 แจ้งของหาย</h2>
+<form onsubmit="addItem(event,'ของหาย')">
+<label>ชื่อสิ่งของ</label><input type="text" id="lostName" required>
+<label>วันที่หาย</label><input type="date" id="lostDate" required>
+<label>สถานที่ที่คาดว่าหาย</label><input type="text" id="lostPlace" required>
+<label>รายละเอียด</label><textarea id="lostDetail"></textarea>
+<label>ช่องทางติดต่อ</label><input type="text" id="lostContact" required>
+<button type="submit">ประกาศของหาย</button>
+</form>
+</section>
+
+<section id="found" class="page hidden">
+<h2>📦 แจ้งของที่พบ</h2>
+<form onsubmit="addItem(event,'ของที่พบ')">
+<label>ชื่อสิ่งของ</label><input type="text" id="foundName" required>
+<label>วันที่พบ</label><input type="date" id="foundDate" required>
+<label>สถานที่ที่พบ</label><input type="text" id="foundPlace" required>
+<label>รายละเอียด</label><textarea id="foundDetail"></textarea>
+<label>ช่องทางติดต่อ</label><input type="text" id="foundContact" required>
+<button type="submit">ประกาศของที่พบ</button>
+</form>
+</section>
+
+<section id="items" class="page hidden">
+<h2>📋 รายการของหายและของที่พบ</h2>
+<input type="text" id="search" placeholder="🔍 ค้นหาสิ่งของ..." onkeyup="searchItems()">
+<div id="itemList"></div>
+</section>
+</main>
+
+<script>
+let items=[];
+
+function showPage(page){
+document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+}
+
+function addItem(event,type){
+event.preventDefault();
+let prefix=type==="ของหาย"?"lost":"found";
+let item={
+type:type,
+name:document.getElementById(prefix+"Name").value,
+date:document.getElementById(prefix+"Date").value,
+place:document.getElementById(prefix+"Place").value,
+detail:document.getElementById(prefix+"Detail").value,
+contact:document.getElementById(prefix+"Contact").value
+};
+items.push(item);
+alert("ประกาศเรียบร้อยแล้ว!");
+event.target.reset();
+showPage("items");
+displayItems();
+}
+
+function displayItems(){
+let list=document.getElementById("itemList");
+list.innerHTML="";
+items.forEach(item=>{
+let div=document.createElement("div");
+div.className="item "+(item.type==="ของหาย"?"lost":"found");
+div.innerHTML=`<h3>${item.type}: ${item.name}</h3>
+<p>📅 วันที่: ${item.date}</p>
+<p>📍 สถานที่: ${item.place}</p>
+<p>📝 รายละเอียด: ${item.detail}</p>
+<p>📞 ติดต่อ: ${item.contact}</p>`;
+list.appendChild(div);
+});
+}
+
+function searchItems(){
+let keyword=document.getElementById("search").value.toLowerCase();
+let list=document.getElementById("itemList");
+list.innerHTML="";
+items.filter(item=>
+item.name.toLowerCase().includes(keyword)||
+item.place.toLowerCase().includes(keyword)||
+item.detail.toLowerCase().includes(keyword)
+).forEach(item=>{
+let div=document.createElement("div");
+div.className="item "+(item.type==="ของหาย"?"lost":"found");
+div.innerHTML=`<h3>${item.type}: ${item.name}</h3>
+<p>📅 วันที่: ${item.date}</p>
+<p>📍 สถานที่: ${item.place}</p>
+<p>📝 รายละเอียด: ${item.detail}</p>
+<p>📞 ติดต่อ: ${item.contact}</p>`;
+list.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
